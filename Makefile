@@ -64,9 +64,12 @@ gen-oidc-key:
 	@echo "  .secrets/okta-tf-public.pem   (upload to Okta API Services app)"
 	@echo "Then set OKTA_API_PRIVATE_KEY and OKTA_API_PRIVATE_KEY_ID in CI."
 
-# Fail CI if anyone introduces SSWS api_token usage
+# Fail CI if anyone introduces SSWS api_token usage.
+# Comment-only lines are ignored so the policy warning in providers.tf
+# can name the forbidden settings without tripping the guard.
 check-no-api-token:
-	@if grep -RIn --include='*.tf' --include='*.hcl' -E 'api_token\s*=|OKTA_API_TOKEN' live modules shared 2>/dev/null; then \
+	@if grep -RIn --include='*.tf' --include='*.hcl' -E 'api_token[[:space:]]*=|OKTA_API_TOKEN' live modules shared 2>/dev/null \
+	    | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(#|//)'; then \
 	  echo "ERROR: api_token / OKTA_API_TOKEN is forbidden. Use OIDC client_id + private_key. See docs/AUTH.md"; \
 	  exit 1; \
 	else \
