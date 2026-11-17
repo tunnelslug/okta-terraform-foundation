@@ -1,12 +1,12 @@
 variable "policies" {
   description = "MFA / Authenticator Enrollment Policies"
   type = list(object({
-    name            = string
-    status          = optional(string, "ACTIVE")
-    description     = optional(string)
-    priority        = number
-    groups_included = list(string)
-    is_oie          = optional(bool, true)
+    name              = string
+    status            = optional(string, "ACTIVE")
+    description       = optional(string)
+    priority          = number
+    groups_included   = list(string)
+    is_oie            = optional(bool, true)
     okta_password     = optional(map(string))
     okta_otp          = optional(map(string))
     okta_sms          = optional(map(string))

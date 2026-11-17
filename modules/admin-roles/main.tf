@@ -1,9 +1,9 @@
 resource "okta_resource_set" "this" {
   for_each = { for r in var.resource_sets : r.label => r }
 
-  label       = each.value.label
-  description = lookup(each.value, "description", null)
-  resources   = lookup(each.value, "resources", null)
+  label         = each.value.label
+  description   = lookup(each.value, "description", null)
+  resources     = lookup(each.value, "resources", null)
   resources_orn = lookup(each.value, "resources_orn", null)
 }
 

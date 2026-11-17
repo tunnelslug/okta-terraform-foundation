@@ -1,5 +1,5 @@
 resource "okta_auth_server" "this" {
-  for_each = { for s in var.auth_servers : s.name => s }
+  for_each    = { for s in var.auth_servers : s.name => s }
   name        = each.value.name
   description = lookup(each.value, "description", null)
   audiences   = each.value.audiences
@@ -8,7 +8,7 @@ resource "okta_auth_server" "this" {
 }
 
 resource "okta_auth_server_scope" "this" {
-  for_each = { for s in var.scopes : "${s.auth_server_name}-${s.name}" => s }
+  for_each         = { for s in var.scopes : "${s.auth_server_name}-${s.name}" => s }
   auth_server_id   = okta_auth_server.this[each.value.auth_server_name].id
   name             = each.value.name
   description      = lookup(each.value, "description", null)
@@ -19,20 +19,20 @@ resource "okta_auth_server_scope" "this" {
 }
 
 resource "okta_auth_server_claim" "this" {
-  for_each = { for c in var.claims : "${c.auth_server_name}-${c.name}" => c }
-  auth_server_id    = okta_auth_server.this[each.value.auth_server_name].id
-  name              = each.value.name
-  status            = lookup(each.value, "status", "ACTIVE")
-  value_type        = each.value.value_type
-  value             = lookup(each.value, "value", null)
-  claim_type        = lookup(each.value, "claim_type", "RESOURCE")
+  for_each                = { for c in var.claims : "${c.auth_server_name}-${c.name}" => c }
+  auth_server_id          = okta_auth_server.this[each.value.auth_server_name].id
+  name                    = each.value.name
+  status                  = lookup(each.value, "status", "ACTIVE")
+  value_type              = each.value.value_type
+  value                   = lookup(each.value, "value", null)
+  claim_type              = lookup(each.value, "claim_type", "RESOURCE")
   always_include_in_token = lookup(each.value, "always_include_in_token", false)
-  group_filter_type = lookup(each.value, "group_filter_type", null)
-  scopes            = lookup(each.value, "scopes", null)
+  group_filter_type       = lookup(each.value, "group_filter_type", null)
+  scopes                  = lookup(each.value, "scopes", null)
 }
 
 resource "okta_auth_server_policy" "this" {
-  for_each = { for p in var.policies : "${p.auth_server_name}-${p.name}" => p }
+  for_each         = { for p in var.policies : "${p.auth_server_name}-${p.name}" => p }
   auth_server_id   = okta_auth_server.this[each.value.auth_server_name].id
   name             = each.value.name
   description      = lookup(each.value, "description", null)
@@ -42,7 +42,7 @@ resource "okta_auth_server_policy" "this" {
 }
 
 resource "okta_auth_server_policy_rule" "this" {
-  for_each = { for r in var.rules : "${r.auth_server_name}-${r.policy_name}-${r.name}" => r }
+  for_each             = { for r in var.rules : "${r.auth_server_name}-${r.policy_name}-${r.name}" => r }
   auth_server_id       = okta_auth_server.this[each.value.auth_server_name].id
   policy_id            = okta_auth_server_policy.this["${each.value.auth_server_name}-${each.value.policy_name}"].id
   name                 = each.value.name
@@ -55,5 +55,5 @@ resource "okta_auth_server_policy_rule" "this" {
   user_whitelist       = lookup(each.value, "user_whitelist", null)
   user_blacklist       = lookup(each.value, "user_blacklist", null)
   inline_hook_id       = lookup(each.value, "inline_hook_id", null)
-  depends_on = [okta_auth_server_policy.this, okta_auth_server_scope.this]
+  depends_on           = [okta_auth_server_policy.this, okta_auth_server_scope.this]
 }
