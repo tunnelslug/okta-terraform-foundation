@@ -8,7 +8,6 @@ variable "zones" {
     asns                          = optional(list(string))
     gateways                      = optional(list(string))
     proxies                       = optional(list(string))
-    locations                     = optional(list(string))
     dynamic_locations             = optional(list(string))
     dynamic_proxy_type            = optional(string)
     ip_service_categories_include = optional(list(string))

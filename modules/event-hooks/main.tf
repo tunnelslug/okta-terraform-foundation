@@ -15,14 +15,12 @@ resource "okta_event_hook" "this" {
     uri     = each.value.uri
   }
 
-  dynamic "auth" {
-    for_each = lookup(each.value, "auth_type", null) != null ? [1] : []
-    content {
-      type  = each.value.auth_type
-      key   = lookup(each.value, "auth_key", "Authorization")
-      value = each.value.auth_value
-    }
-  }
+  # okta/okta 6.x models auth as a map attribute (like channel), not a block.
+  auth = each.value.auth_type != null ? {
+    type  = each.value.auth_type
+    key   = each.value.auth_key
+    value = each.value.auth_value
+  } : null
 
   dynamic "headers" {
     for_each = lookup(each.value, "headers", {})

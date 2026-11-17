@@ -122,10 +122,10 @@ module "password" {
 
   policies = [
     {
-      name            = "Default-Password-Policy"
-      priority        = 1
-      groups_included = [local.group_ids["Everyone-Managed"]]
-      password_min_length = 14
+      name                   = "Default-Password-Policy"
+      priority               = 1
+      groups_included        = [local.group_ids["Everyone-Managed"]]
+      password_min_length    = 14
       password_history_count = 24
     },
   ]
