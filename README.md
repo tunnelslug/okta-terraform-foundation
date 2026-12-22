@@ -126,7 +126,7 @@ identity  →  policies  →  apps  →  authz
            governance (independent; can run anytime)
 ```
 
-Downstream stacks read upstream outputs via `terraform_remote_state` (see `live/dev/apps/data.tf`).
+Downstream stacks read upstream outputs via `terraform_remote_state` (see `live/dev/apps/main.tf`).
 
 ---
 

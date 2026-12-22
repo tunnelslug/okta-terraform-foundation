@@ -33,7 +33,7 @@ You can merge or further split stacks to match your org chart. The pattern scale
 Downstream stacks read upstream outputs via `terraform_remote_state`:
 
 ```hcl
-# live/dev/apps/data.tf
+# live/dev/apps/main.tf
 data "terraform_remote_state" "identity" {
   backend = "s3"   # or "gcs"
   config = {
