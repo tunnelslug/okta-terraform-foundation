@@ -41,6 +41,7 @@ variable "app_signon_policies" {
     description = optional(string)
     # false sets the catch-all rule to DENY: anything not matched by a rule
     # is refused. Use false for every policy that enforces phishing resistance.
+    # Okta applies this only when the policy is created, not on later updates.
     catch_all = optional(bool, true)
   }))
   default = []

@@ -45,11 +45,13 @@ module "signon" {
     },
     {
       name        = "High-Security-App-SignOn"
-      description = "Strict policy for sensitive applications"
+      description = "Strict policy for sensitive applications. Unmatched sign-ins are denied"
+      catch_all   = false
     },
     {
       name        = "Passwordless-App-SignOn"
-      description = "1FA / passwordless policy"
+      description = "Passwordless with a phishing-resistant factor. Unmatched sign-ins are denied"
+      catch_all   = false
     },
   ]
 
@@ -76,6 +78,7 @@ module "signon" {
     {
       policy_name                 = "Passwordless-App-SignOn"
       name                        = "Passwordless-Allow"
+      phishing_resistant          = true
       priority                    = 1
       access                      = "ALLOW"
       factor_mode                 = "1FA"
