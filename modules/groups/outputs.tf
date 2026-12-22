@@ -12,3 +12,8 @@ output "groups" {
   description = "Full group objects"
   value       = okta_group.this
 }
+
+output "group_rule_ids" {
+  description = "Map of group rule name to group rule ID"
+  value       = { for k, r in okta_group_rule.this : k => r.id }
+}

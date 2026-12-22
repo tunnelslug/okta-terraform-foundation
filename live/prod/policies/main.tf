@@ -66,6 +66,7 @@ module "signon" {
     {
       policy_name                 = "High-Security-App-SignOn"
       name                        = "Require-Phishing-Resistant"
+      phishing_resistant          = true
       priority                    = 1
       access                      = "ALLOW"
       factor_mode                 = "2FA"

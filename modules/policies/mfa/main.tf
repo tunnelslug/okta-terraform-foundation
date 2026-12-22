@@ -14,7 +14,8 @@ resource "okta_policy_mfa" "this" {
   okta_call     = lookup(each.value, "okta_call", null)
   okta_question = lookup(each.value, "okta_question", null)
   okta_push     = lookup(each.value, "okta_push", null)
-  okta_email    = lookup(each.value, "okta_email", null)
+  # OIE email authenticator; accepts either okta_email or email in input.
+  okta_email    = try(coalesce(each.value.okta_email, each.value.email), null)
   google_otp    = lookup(each.value, "google_otp", null)
   rsa_token     = lookup(each.value, "rsa_token", null)
   symantec_vip  = lookup(each.value, "symantec_vip", null)
@@ -27,9 +28,7 @@ resource "okta_policy_mfa" "this" {
   okta_verify       = lookup(each.value, "okta_verify", null)
   webauthn          = lookup(each.value, "webauthn", null)
   phone_number      = lookup(each.value, "phone_number", null)
-  email             = lookup(each.value, "email", null)
   security_question = lookup(each.value, "security_question", null)
-  custom_otp        = lookup(each.value, "custom_otp", null)
   custom_app        = lookup(each.value, "custom_app", null)
   external_idp      = lookup(each.value, "external_idp", null)
 }

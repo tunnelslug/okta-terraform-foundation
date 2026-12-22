@@ -27,7 +27,6 @@ variable "policies" {
     phone_number      = optional(map(string))
     email             = optional(map(string))
     security_question = optional(map(string))
-    custom_otp        = optional(map(string))
     custom_app        = optional(list(map(string)))
     external_idp      = optional(map(string))
   }))

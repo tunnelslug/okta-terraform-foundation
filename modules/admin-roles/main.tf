@@ -18,7 +18,7 @@ resource "okta_admin_role_custom" "this" {
 resource "okta_admin_role_custom_assignments" "this" {
   for_each = { for a in var.assignments : "${a.role_label}-${a.resource_set_label}" => a }
 
-  role_id         = okta_admin_role_custom.this[each.value.role_label].id
+  custom_role_id  = okta_admin_role_custom.this[each.value.role_label].id
   resource_set_id = okta_resource_set.this[each.value.resource_set_label].id
   members         = each.value.members
 }
