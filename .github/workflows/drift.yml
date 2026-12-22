@@ -1,3 +1,7 @@
+# Compares live Okta with the code and fails when they differ.
+#
+# Off by default. While it is off, runs show as "skipped", never as passed.
+# To turn it on, follow "Turning on drift checks" in docs/CI_GITHUB.md.
 name: Drift
 
 on:
@@ -16,35 +20,19 @@ permissions:
 jobs:
   drift:
     name: Drift scan
+    if: vars.OKTA_DRIFT_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check secrets
-        id: secrets
-        run: |
-          if [[ -n "${{ secrets.OKTA_API_CLIENT_ID }}" && -n "${{ secrets.OKTA_API_PRIVATE_KEY }}" ]]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Skipping drift — configure OKTA_* repository secrets."
-          fi
       - name: Setup Terraform
-        if: steps.secrets.outputs.present == 'true'
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: "1.9.8"
           terraform_wrapper: false
-      - name: Resolve stack list
-        if: steps.secrets.outputs.present == 'true'
-        run: |
-          if [[ -n "${{ github.event.inputs.stacks }}" ]]; then
-            echo "${{ github.event.inputs.stacks }}" | tr ',' '\n' | tr -d ' ' > /tmp/stacks.txt
-          else
-            printf '%s\n' dev/identity dev/apps dev/policies dev/authz dev/governance > /tmp/stacks.txt
-          fi
-      - name: Plan each stack and notify on drift
-        if: steps.secrets.outputs.present == 'true'
+      - name: Compare each stack with Okta
         env:
+          STACKS: ${{ inputs.stacks || 'dev/identity,dev/apps,dev/policies,dev/authz,dev/governance' }}
+          TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
           TF_VAR_okta_org_name: ${{ secrets.OKTA_ORG_NAME }}
           TF_VAR_okta_base_url: ${{ secrets.OKTA_BASE_URL }}
           TF_VAR_okta_client_id: ${{ secrets.OKTA_API_CLIENT_ID }}
@@ -53,23 +41,21 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION || 'us-east-1' }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          set -euo pipefail
-          chmod +x ci/aws/scripts/slack_notify.sh 2>/dev/null || true
-          drift_found=0
-          while IFS= read -r stack || [[ -n "$stack" ]]; do
-            [[ -z "$stack" ]] && continue
-            dir="live/$stack"
-            [[ -d "$dir" ]] || continue
-            cd "$dir"
-            [[ -f backend.hcl ]] || { cd - >/dev/null; continue; }
-            terraform init -input=false -backend-config=backend.hcl
-            set +e
-            terraform plan -input=false -no-color -detailed-exitcode 2>&1 | tee /tmp/drift-plan.txt
-            code=${PIPESTATUS[0]}
-            set -e
-            if [[ $code -eq 2 || $code -eq 1 ]]; then drift_found=1; fi
-            cd - >/dev/null
-          done < /tmp/stacks.txt
-          if [[ $drift_found -ne 0 ]]; then exit 1; fi
+          checked=0
+          result=0
+          for stack in ${STACKS//,/ }; do
+            checked=$((checked + 1))
+            code=0
+            ci/github/plan_stack.sh "$stack" || code=$?
+            case $code in
+              0) echo "$stack matches the code" ;;
+              2) echo "::error::$stack has drifted"; result=1 ;;
+              *) echo "::error::$stack could not be checked"; result=1 ;;
+            esac
+          done
+          if [ "$checked" -eq 0 ]; then
+            echo "::error::No stacks to check"
+            result=1
+          fi
+          exit $result

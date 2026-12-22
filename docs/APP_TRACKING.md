@@ -11,7 +11,7 @@ All OAuth/SAML apps managed under `live/<env>/apps/` are declared in code.
 | Create / update / delete via TF | `terraform plan` / `apply` in the **apps** stack |
 | PR review | Git history + CODEOWNERS on `live/*/apps/` |
 | CI | GHA `plan.yml` or CodePipeline plan → Slack |
-| Drift (console edit) | Scheduled `drift.yml` or `terraform plan` in apps stack |
+| Drift (console edit) | Scheduled `drift.yml` ([off by default](CI_GITHUB.md)) or `terraform plan` in apps stack |
 
 If an app is **not** in Terraform, it will not appear in plan until you import it ([IMPORT.md](IMPORT.md)).
 
@@ -86,5 +86,5 @@ See `scripts/assign_resource_labels.sh`. Run after apps/identity apply, or from 
 
 1. Manage apps in the **apps** stack (IaC).  
 2. Enable **event hook** (or EventBridge stream) for app lifecycle.  
-3. Keep **drift** CI on so console-only app edits still surface.  
+3. Turn on **drift** CI ([how](CI_GITHUB.md#turning-on-drift-checks)) so console-only app edits still surface.  
 4. Optionally tag apps with governance labels (Compliance, Environment, …).
