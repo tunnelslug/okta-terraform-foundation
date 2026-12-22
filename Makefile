@@ -82,31 +82,25 @@ check-no-api-token:
 fmt:
 	terraform fmt -recursive
 
-# Validate all fully scaffolded dev stacks (local backend, no cloud required)
+# Validate every stack under live/ (no cloud access needed)
 validate:
-	@set -e; \
-	for stack in identity apps policies authz governance; do \
-	  dir=live/dev/$$stack; \
+	@fail=0; \
+	for dir in live/*/*; do \
 	  echo "==> validate $$dir"; \
-	  printf '%s\n' 'terraform { backend "local" {} }' > $$dir/backend_override.tf; \
-	  (cd $$dir && terraform init -backend=false -input=false >/dev/null); \
-	  (cd $$dir && terraform validate) || true; \
-	  rm -f $$dir/backend_override.tf; \
-	done
+	  (cd $$dir && terraform init -backend=false -input=false >/dev/null && terraform validate) || fail=1; \
+	done; \
+	exit $$fail
 
-# TFLint across modules (install tflint separately: https://github.com/terraform-linters/tflint)
+# TFLint every module (install tflint separately: https://github.com/terraform-linters/tflint)
 lint:
 	@command -v tflint >/dev/null || { echo "Install tflint first"; exit 1; }
-	@tflint --init 2>/dev/null || true
-	@set -e; \
-	for d in modules/groups modules/apps/oauth modules/apps/saml \
-	         modules/policies/signon modules/policies/mfa modules/policies/password \
-	         modules/auth-servers modules/authenticators modules/network \
-	         modules/trusted-origins modules/admin-roles modules/users \
-	         modules/governance/labels; do \
-	  echo "==> tflint $$d"; \
-	  (cd $$d && tflint --format compact) || true; \
-	done
+	@tflint --init
+	@fail=0; \
+	for dir in $$(find modules -name main.tf | sort | xargs -n1 dirname); do \
+	  echo "==> tflint $$dir"; \
+	  (cd $$dir && tflint --format compact) || fail=1; \
+	done; \
+	exit $$fail
 
 # What CI runs on PRs (local approximation)
 ci-local: check-no-api-token fmt validate lint

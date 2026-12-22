@@ -48,30 +48,8 @@ jobs:
         with:
           tflint_version: v0.53.0
 
-      - name: TFLint — modules
-        run: |
-          tflint --init
-          for d in modules/groups modules/apps/oauth modules/apps/saml \
-                   modules/policies/signon modules/policies/mfa modules/policies/password \
-                   modules/auth-servers modules/authenticators modules/network \
-                   modules/trusted-origins modules/admin-roles modules/users \
-                   modules/governance/labels; do
-            echo "==> tflint $d"
-            (cd "$d" && tflint --format compact) || true
-          done
+      - name: TFLint every module
+        run: make lint
 
-      - name: Terraform init + validate (dev stacks, local backend override)
-        run: |
-          set -e
-          for stack in identity apps policies authz governance; do
-            dir="live/dev/$stack"
-            echo "==> validate $dir"
-            cat > "$dir/backend_override.tf" <<'EOF'
-          terraform {
-            backend "local" {}
-          }
-          EOF
-            (cd "$dir" && terraform init -backend=false -input=false)
-            (cd "$dir" && terraform validate) || echo "validate soft-fail (missing vars ok in template)"
-            rm -f "$dir/backend_override.tf"
-          done
+      - name: Validate every stack
+        run: make validate

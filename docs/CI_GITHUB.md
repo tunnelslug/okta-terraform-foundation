@@ -4,11 +4,13 @@ Workflows shipped with **okta-terraform-foundation**:
 
 | Workflow | Trigger | Purpose |
 |----------|---------|--------|
-| `lint.yml` | PR / push (TF paths) | `fmt`, `validate`, `tflint`, no API tokens |
-| `plan.yml` | PR touching `live/` or `modules/` | Detect changed stacks; plan if OIDC secrets exist |
-| `drift.yml` | Weekday schedule + manual | Plan configured stacks; Slack on drift/fail |
+| `lint.yml` | PR / push (TF paths) | `fmt`, no API tokens, `tflint` on every module, `validate` on every stack |
+| `plan.yml` | PR touching `live/` or `modules/` | Plan each changed stack against live Okta |
+| `drift.yml` | Weekday schedule + manual | Compare live Okta with the code; fail when they differ |
 
-## Repository secrets (optional but required for real plans)
+`lint.yml` needs no setup. Without the settings below, the plan and drift jobs show as **skipped**. They never report success without doing the work.
+
+## Repository secrets (for plan and drift)
 
 | Secret | Purpose |
 |--------|--------|
@@ -17,10 +19,21 @@ Workflows shipped with **okta-terraform-foundation**:
 | `OKTA_API_CLIENT_ID` | API Services client ID |
 | `OKTA_API_PRIVATE_KEY` | PEM private key |
 | `OKTA_API_PRIVATE_KEY_ID` | Key ID (`kid`) |
-| `SLACK_WEBHOOK_URL` | Optional Slack incoming webhook |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` | Only if state backend is S3 |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` | Read access to the S3 state bucket |
 
-Without Okta secrets, **lint still runs**; plan/drift skip with a notice so the template repo stays usable publicly.
+## Repository variables (for plan and drift)
+
+| Variable | Purpose |
+|----------|--------|
+| `TF_STATE_BUCKET` | S3 bucket that holds state. Keys follow `okta/<env>/<stack>/terraform.tfstate` |
+| `OKTA_DRIFT_ENABLED` | Set to `true` to turn on `drift.yml` |
+
+## Turning on drift checks
+
+1. Use a private repo. Plan output goes to the run log, and logs in a public repo are public.
+2. Add the secrets and `TF_STATE_BUCKET` above.
+3. Set `OKTA_DRIFT_ENABLED` to `true`.
+4. Run **Drift** by hand once. It fails if a setting is missing or a stack can't be checked.
 
 ## Local equivalent
 
